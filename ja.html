@@ -972,6 +972,11 @@
     .job-head{flex-wrap:wrap;gap:2px 10px;}
     .achieve ul,.awards{columns:1;}
     .edu-grid,.lang-grid,.cert-grid{grid-template-columns:1fr;}
+    /* phone: education ordered by graduation date, newest first (SJTU 2026 > Manchester 2022 > ECUST 2019 > Sapporo 2018) */
+    .edu[data-school="sjtu"]{order:1;}
+    .edu[data-school="manchester"]{order:2;}
+    .edu[data-school="ecust"]{order:3;}
+    .edu[data-school="sapporo"]{order:4;}
     .edu.edu-wide{gap:10px;}
     .side-nav{right:auto;left:50%;top:auto;bottom:10px;transform:translateX(-50%);
       flex-direction:row;gap:9px;background:rgba(255,255,255,.82);
@@ -1248,6 +1253,182 @@
   }
   @media print{.q-tip::after{display:none!important;}}
   @media (prefers-reduced-motion:reduce){.q-tip::after{transition:none;}}
+
+  /* ---------- Language switch ---------- */
+  .hero-right{display:flex;flex-direction:column;align-items:flex-end;gap:9px;}
+  .lang-tabs{
+    position:relative;display:inline-flex;align-items:center;gap:2px;
+    padding:3px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.5);
+    background:rgba(255,255,255,.10);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    animation:langTabsIn .55s .1s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .lang-tabs::before{
+    content:"";position:absolute;z-index:0;top:3px;bottom:3px;left:3px;
+    width:calc((100% - 6px)/2);border-radius:999px;background:#fff;
+    transform:translateX(0);opacity:0;
+    transition:transform .26s cubic-bezier(.4,0,.2,1),opacity .18s ease;
+  }
+  .lang-tabs:has(.lang-tab:hover)::before{opacity:1;}
+  .lang-tabs:has(.lang-tab:nth-child(2):hover)::before{transform:translateX(100%);}
+  .lang-tab{
+    position:relative;z-index:1;flex:1 0 0;min-width:33px;text-align:center;
+    font:inherit;font-size:10px;font-weight:700;letter-spacing:.07em;
+    padding:4px 7px;border-radius:999px;text-decoration:none;line-height:1.3;
+    color:#fff;white-space:nowrap;user-select:none;
+    transition:color .15s ease,transform .15s ease;
+  }
+  .lang-tab:hover{color:var(--accent);transform:translateY(-1px);}
+  .lang-tab:focus-visible{outline:2px solid #fff;outline-offset:1px;}
+  @keyframes langTabsIn{from{opacity:0;transform:translateY(-7px);}to{opacity:1;transform:none;}}
+  @media screen and (max-width:760px){
+    .lang-tabs{padding:2px;gap:1px;}
+    .lang-tab{min-width:26px;font-size:9px;padding:3px 5px;letter-spacing:.04em;}
+  }
+  @media print{.lang-tabs{display:none;}}
+  @media (prefers-reduced-motion:reduce){
+    .lang-tabs{animation:none;}
+    .lang-tabs::before,.lang-tab{transition:none;}
+  }
+  /* end language switch */
+
+  /* ---------- Language switch transition ---------- */
+  /* 跨页跳转的原生过渡：不支持的浏览器会自动按普通跳转处理。 */
+  @view-transition{navigation:auto;}
+  ::view-transition-old(root),
+  ::view-transition-new(root){
+    animation-duration:.32s;
+    animation-timing-function:cubic-bezier(.4,0,.2,1);
+  }
+  ::view-transition-old(root){animation-name:langFadeOut;}
+  ::view-transition-new(root){animation-name:langFadeIn;}
+  @keyframes langFadeOut{to{opacity:0;transform:translateY(-6px) scale(.998);}}
+  @keyframes langFadeIn{from{opacity:0;transform:translateY(8px) scale(.998);}}
+  @media (prefers-reduced-motion:reduce){
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*){animation:none !important;}
+  }
+  /* end language switch transition */
+
+  /* ---------- Language switch hint ---------- */
+  /* tabs 的 backdrop-filter 会生成层叠上下文，父级需抬到 contact 之上 */
+  .lang-tabs{z-index:30;}
+  .lang-tabs.lang-hint-on::after{
+    content:"";position:absolute;inset:-2px;border-radius:999px;
+    border:2px solid #ffd166;pointer-events:none;
+    animation:langHintBorder 1.7s ease-in-out infinite;
+  }
+  @keyframes langHintBorder{
+    0%,100%{opacity:.4;box-shadow:0 0 0 0 rgba(255,209,102,0);}
+    50%{opacity:1;box-shadow:0 0 0 5px rgba(255,209,102,.32);}
+  }
+  .lang-hint{
+    position:absolute;z-index:20;top:calc(100% + 10px);right:-2px;
+    width:max-content;max-width:min(286px,calc(100vw - 40px));
+    padding:11px 13px 10px;border-radius:9px;
+    background:#fff;color:var(--ink);border:1px solid var(--line);
+    box-shadow:0 8px 26px rgba(22,35,46,.18);
+    text-align:left;
+    animation:langHintIn .45s .55s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .lang-hint::before{
+    content:"";position:absolute;top:-5px;right:18px;width:9px;height:9px;
+    background:#fff;border-left:1px solid var(--line);border-top:1px solid var(--line);
+    transform:rotate(45deg);
+  }
+  .lang-hint-t{margin:0 0 7px;font-size:9.5pt;font-weight:700;letter-spacing:.04em;color:var(--accent);}
+  .lang-hint-l{
+    margin:0 0 4px;font-size:9pt;line-height:1.45;color:var(--ink);
+    display:flex;align-items:center;gap:7px;
+  }
+  .lang-hint-l span,.lang-hint-pdf span{
+    flex:none;min-width:22px;padding:1px 5px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent);
+    font-size:8pt;font-weight:700;text-align:center;
+  }
+  .lang-hint-pdf{
+    margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);
+    font-size:9pt;line-height:1.45;color:var(--ink-soft);
+    display:flex;align-items:center;gap:7px;
+  }
+  .lang-hint-pdf b{color:var(--accent);font-weight:700;}
+  .lang-hint-close{
+    position:absolute;top:5px;right:6px;width:20px;height:20px;
+    padding:0;border:0;background:none;color:#6b7790;cursor:pointer;
+    font:inherit;font-size:14px;line-height:20px;text-align:center;
+  }
+  .lang-hint-close:hover{color:var(--accent);}
+  .lang-hint-close:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:3px;}
+  .lang-hint.is-out{
+    animation:none;opacity:0;transform:translateY(-5px);pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease;
+  }
+  .lang-hint.is-hidden{display:none;}
+  @keyframes langHintIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+  @media screen and (max-width:760px){
+    .lang-hint{width:max-content;max-width:min(266px,calc(100vw - 40px));padding:10px 11px 9px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .lang-tabs.lang-hint-on,.lang-tabs.lang-hint-on::after{animation:none;}
+    .lang-hint{animation:none;opacity:1;transform:none;}
+    .lang-hint.is-out{transition:none;}
+  }
+  /* end language switch hint */
+
+  /* ===== TOUCH-HOVER-PATCH · tap-to-reveal for touch devices only ===== */
+  /* Breathing info mark on the SJTU degree: makes the hidden note discoverable. */
+  /* only a soft halo pulses — no transform, so the bubble inside never scales */
+  @keyframes eduInfoBreath{
+    0%,100%{box-shadow:0 0 0 0 rgba(196,90,61,.55);}
+    50%{box-shadow:0 0 0 6px rgba(196,90,61,0);}
+  }
+  .edu-info{animation:eduInfoBreath 2.1s ease-in-out infinite;}
+  .edu-info.is-open{animation:none;background:var(--accent);color:#fff;}
+
+  @media (hover:none){
+    /* name: first tap reveals the PDF tip, second tap exports */
+    #nameH1.is-open{transform:scale(1.07);color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));}
+    #nameH1.is-open::after,#nameH1.is-open::before{opacity:1;transform:translateY(0);}
+    #nameH1.is-open::before{transform:none;}
+    /* degree info bubble */
+    .edu-info.is-open .edu-info-tip{opacity:1;transform:translateY(0);}
+    /* job row highlight + sapporo crest reveal */
+    .work-timeline .job.is-open{background:var(--tint);}
+    .work-timeline .job.is-open .tl-dot{transform:scale(1.28);box-shadow:0 0 0 4px rgba(42,78,124,.12);}
+    .work-timeline .job.is-open .tl-content{transform:translateX(2px);}
+    .edu[data-school="sapporo"].is-open .crest-sapporo{overflow:visible;}
+    .edu[data-school="sapporo"].is-open .period,
+    .edu[data-school="sapporo"].is-open .school,
+    .edu[data-school="sapporo"].is-open .degree,
+    .edu[data-school="sapporo"].is-open .extra{transform:translateX(116px);}
+    .edu[data-school="sapporo"].is-open .degree-detail{opacity:0;}
+    html[lang="en"] .edu[data-school="sapporo"].is-open .school{letter-spacing:-.02em;}
+    /* links keep their real click; a short press shows feedback only */
+    .company-tag:active,.what .second .client:active,.stat:active,
+    .lang-tab:active,.side-nav a:active{filter:brightness(.94);}
+    /* status hint + explicit close target */
+    .touch-tip-bar{
+      position:fixed;left:50%;bottom:54px;transform:translateX(-50%);z-index:60;
+      max-width:calc(100vw - 64px);overflow:hidden;text-overflow:ellipsis;
+      background:#1b2733;color:#e8f0f6;border-radius:16px;padding:6px 12px;
+      font-size:11px;line-height:1.4;white-space:nowrap;
+      box-shadow:0 6px 20px rgba(0,0,0,.24);opacity:0;pointer-events:none;
+      transition:opacity .18s ease;
+    }
+    .touch-tip-bar.show{opacity:1;}
+    .touch-tip-bar b{color:#f0b98f;}
+  }
+  @media print{
+    .edu-info{animation:none!important;}
+    .touch-tip-bar,.touch-close-x{display:none!important;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .edu-info{animation:none!important;}
+  }
+  /* ===== END TOUCH-HOVER-PATCH ===== */
+
 
   /* ---------- Language switch ---------- */
   .hero-right{display:flex;flex-direction:column;align-items:flex-end;gap:9px;}
@@ -1604,7 +1785,7 @@
         <div class="edu-body">
           <div class="period">2023年10月 ～ 2027年6月</div>
           <div class="school">上海交通大学<span style="color:var(--muted);font-weight:400;"> &middot; 中国</span></div>
-          <div class="degree">工学学士（コンピュータ科学技術）<span class="edu-info" tabindex="0" title="高等教育自学考試（中国の独学試験）" aria-label="高等教育自学考試（中国の独学試験）">i<span class="edu-info-tip" aria-hidden="true">高等教育自学考試（中国の独学試験）</span></span></div>
+          <div class="degree">工学学士（コンピュータ科学技術）<span class="edu-info" tabindex="0" aria-label="高等教育自学考試（中国の独学試験）">i<span class="edu-info-tip" aria-hidden="true">高等教育自学考試（中国の独学試験）</span></span></div>
           <div class="extra">2026年12月卒業 · 学位授与予定 2027年6月</div>
         </div>
       </div>
@@ -1772,7 +1953,7 @@
     </h2>
     <div class="faq">
       <div class="faq-item"><p class="faq-q">なぜ新しい機会を探していますか？</p><p class="faq-a">日本と中国で5年以上にわたり、エンドユーザーサポート、資産・ライセンス管理、サーバー・監視基盤、自動化を担当してきました。現在はより大きな責務を担い、クラウド・開発・インフラエンジニアリングへ領域を広げられる環境を探しています。来年の結婚も踏まえ、長期的に安定して貢献できる正社員のポジションも重視しています。</p></div>
-      <div class="faq-item"><p class="faq-q">希望年収はいくらですか？</p><p class="faq-a">年収900万円以上を希望。役割・責務・待遇に応じて応相談。</p></div>
+      <div class="faq-item"><p class="faq-q">希望年収はいくらですか？</p><p class="faq-a">現在の年収は702万円（月収58.5万円、賞与なし）です。年収900万円以上を希望。役割・責務・待遇に応じて応相談。</p></div>
       <div class="faq-item"><p class="faq-q">どこで働きたいですか？ 在留資格は？</p><p class="faq-a">日本在住で勤務地は柔軟に対応します。大阪・東京・福岡いずれも可能で、上海への直行便がある都市を優先しています。リモートまたはハイブリッドが理想的ですが、内容次第では出社勤務も検討します。在留資格：高度専門職1号ロ、2030年10月まで有効。</p></div>
       <div class="faq-item"><p class="faq-q">いつから入社できますか？</p><p class="faq-a">現職の引継ぎに1ヶ月程度かかるため、内定後およそ1ヶ月で入社可能です。</p></div>
       <div class="faq-item"><p class="faq-q">実務の技術的な深さは？</p><p class="faq-a">日常的に使用するツールは<b>ServiceNow</b>、Microsoft 365／Intune、<b>Zabbix</b>、VMware ESXi、Windows、macOS。さらにPowerShell／Pythonで自動化、Node.js（ライセンス管理モジュール）やTauri（プリンタードライバー導入ツール）で社内ツールを開発しています。</p></div>
@@ -6033,6 +6214,158 @@ var qrcode = function() {
   }
 })();
 </script>
+
+<script>
+  // 悬停或聚焦语言 tab 时预取目标页；本地 file:// 预览跳过。
+  (function () {
+    if (location.protocol === 'file:') return;
+    var done = Object.create(null);
+    function prefetch(a) {
+      var href = a.getAttribute('href');
+      if (!href || done[href]) return;
+      done[href] = 1;
+      var link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = href;
+      document.head.appendChild(link);
+    }
+    document.querySelectorAll('.lang-tab').forEach(function (a) {
+      a.addEventListener('pointerenter', function () { prefetch(a); }, { once: true });
+      a.addEventListener('focus', function () { prefetch(a); }, { once: true });
+      a.addEventListener('touchstart', function () { prefetch(a); }, { once: true, passive: true });
+    });
+  })();
+</script>
+
+<script>
+  // 语言切换引导小窗：首次访问显示，关闭后写入 localStorage，不再出现。
+  (function () {
+    var box = document.querySelector('.lang-hint');
+    if (!box) return;
+    var tabs = box.closest('.lang-tabs') || box.parentElement;
+    var KEY = 'resume-lang-hint-dismissed';
+    function dismissed() {
+      try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
+    }
+    function close(persist) {
+      if (box.classList.contains('is-out')) return;
+      box.classList.add('is-out');
+      if (tabs) tabs.classList.remove('lang-hint-on');
+      window.setTimeout(function () { box.classList.add('is-hidden'); }, 220);
+      if (persist) {
+        try { localStorage.setItem(KEY, '1'); } catch (e) {}
+      }
+    }
+    if (dismissed()) { close(false); return; }
+    if (tabs) tabs.classList.add('lang-hint-on');
+    var btn = box.querySelector('.lang-hint-close');
+    if (btn) btn.addEventListener('click', function (e) { e.stopPropagation(); close(true); });
+    box.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('pointerdown', function (e) {
+      if (!box.contains(e.target) && !(tabs && tabs.contains(e.target))) close(true);
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close(true);
+    });
+  })();
+</script>
+
+<!-- ===== TOUCH-HOVER-PATCH · tap to open, four ways to close ===== -->
+<script>
+(function(){
+  if(!window.matchMedia || !matchMedia('(hover:none)').matches) return;
+
+  var nameEl = document.getElementById('nameH1');
+  var infoSel = '.edu-info, .work-timeline .job, .edu[data-school="sapporo"]';
+  var infoEls = Array.prototype.slice.call(document.querySelectorAll(infoSel));
+  var openEl = null;
+  var timer = null;
+
+  var bar = document.createElement('div');
+  bar.className = 'touch-tip-bar';
+  document.body.appendChild(bar);
+
+  var x = document.createElement('button');
+  x.type = 'button';
+  x.className = 'touch-close-x';
+  x.setAttribute('aria-label','关闭悬浮提示');
+  x.textContent = '×';
+  x.style.cssText = 'position:fixed;right:14px;bottom:54px;z-index:61;width:32px;height:32px;' +
+    'border-radius:50%;border:1px solid rgba(255,255,255,.45);background:#c45a3d;color:#fff;' +
+    'font-size:19px;line-height:27px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.28);' +
+    'display:none;cursor:pointer;padding:0;';
+  document.body.appendChild(x);
+
+  function labelOf(el){
+    if(el.id === 'nameH1') return '姓名提示';
+    if(el.classList.contains('edu-info')) return '学历说明';
+    if(el.classList.contains('job')) return '工作条目';
+    if(el.getAttribute('data-school') === 'sapporo') return '札幌大学校徽';
+    return '信息';
+  }
+  function flash(msg){
+    bar.innerHTML = msg;
+    bar.classList.add('show');
+    x.style.display = 'block';
+    if(timer) clearTimeout(timer);
+    timer = setTimeout(function(){
+      bar.classList.remove('show');
+      x.style.display = 'none';
+    }, 3200);
+  }
+  function closeAll(){
+    if(openEl){ openEl.classList.remove('is-open'); openEl = null; }
+    if(document.activeElement && document.activeElement.classList.contains('edu-info'))
+      document.activeElement.blur();
+    bar.classList.remove('show');
+    x.style.display = 'none';
+  }
+  function toggle(el, ev){
+    ev.stopPropagation();
+    var wasOpen = (openEl === el);
+    closeAll();
+    if(!wasOpen){
+      el.classList.add('is-open');
+      openEl = el;
+      flash('<b>' + labelOf(el) + '</b> 已展开 · 再点一次 / 点空白 / × / 返回键关闭');
+    }
+  }
+
+  /* Name: first tap shows the tip, second tap exports PDF (original action). */
+  if(nameEl){
+    nameEl.addEventListener('click', function(ev){
+      if(openEl === nameEl){
+        ev.stopPropagation();
+        closeAll();
+        window.print();
+        return;
+      }
+      toggle(nameEl, ev);
+    }, true);
+  }
+  infoEls.forEach(function(el){
+    el.addEventListener('click', function(ev){ toggle(el, ev); }, true);
+  });
+
+  /* Tap anywhere else closes. Links still navigate — we only clear the state. */
+  document.addEventListener('click', function(ev){
+    if(ev.target.closest && ev.target.closest('#nameH1,' + infoSel)) return;
+    closeAll();
+  });
+  x.addEventListener('click', function(ev){ ev.stopPropagation(); closeAll(); }, true);
+
+  function onKey(ev){
+    if((ev.key === 'Escape' || ev.key === 'Backspace') && openEl){
+      ev.preventDefault();
+      closeAll();
+    }
+  }
+  document.addEventListener('keydown', onKey, true);
+  window.addEventListener('popstate', closeAll);
+})();
+</script>
+<!-- ===== END TOUCH-HOVER-PATCH ===== -->
+
 
 <script>
   // 悬停或聚焦语言 tab 时预取目标页；本地 file:// 预览跳过。
