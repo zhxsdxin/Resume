@@ -1491,7 +1491,7 @@
     border-radius:0 4px 4px 0;break-inside:avoid;page-break-inside:avoid;
   }
   .how-work h3{margin:0 0 6px;font-size:9.6pt;font-weight:700;color:var(--ink);letter-spacing:.08em;text-transform:uppercase;}
-  .how-work ul{margin:0;padding:0;list-style:none;columns:3;column-gap:16px;}
+  .how-work ul{margin:0;padding:0;list-style:none;}
   .how-work li{position:relative;padding-left:12px;margin:0 0 3px;font-size:8.5pt;line-height:1.42;color:var(--text);break-inside:avoid;page-break-inside:avoid;}
   .how-work li::before{content:"•";position:absolute;left:1px;top:-.02em;color:var(--accent);font-weight:700;}
   .how-work li b{color:var(--ink);}
@@ -1730,7 +1730,12 @@
       </div>
     </div>
     <div class="how-work">
-      <b>How I Work</b> · Reproduce where I can, and escalate with the evidence and impact I've found · Check configuration and data before calling something a defect · Write hand-offs that the next timezone can act on
+      <h3>How I Work</h3>
+      <ul>
+        <li>Reproduce where I can, and escalate with the evidence and impact I've found</li>
+        <li>Check configuration and data before calling something a defect</li>
+        <li>Write hand-offs that the next timezone can act on</li>
+      </ul>
     </div>
   </section>
 
