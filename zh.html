@@ -556,6 +556,8 @@
     font-size:8.4pt;letter-spacing:-.075em;white-space:nowrap;
   }
   .edu .degree{margin:3px 0 0;font-size:8.8pt;color:var(--ink-soft);line-height:1.4;}
+  /* 打印专用文字：中文版把 SJTU 学位行的 i 标记换成明确的「自考本科」。屏幕端隐藏。 */
+  .edu-print-only{display:none;}
   /* info mark on the SJTU degree: the full programme name lives in the bubble,
      so the card keeps its width and the date line stays a date */
   .edu-info{
@@ -875,6 +877,9 @@
     /* PDF export: the programme-name bubble needs a pointer, so it is dropped
        from print and only the info mark stays in place */
     .edu-info-tip,.ielts-id-tip{display:none!important;}
+    /* 中文版 SJTU 学位：打印时隐藏 i 标记并显示「 - 自考本科」，与屏幕端信息量一致 */
+    .edu-degree-sjtu .edu-print-only{display:inline!important;}
+    .edu-degree-sjtu .edu-info{display:none!important;}
     /* print-only vertical rhythm: fill the page instead of leaving a heavy top
        and a large blank bottom after the forced breaks */
     section{margin-top:20px;}
@@ -962,7 +967,9 @@
   @media print{.loc-toast{display:none!important;}}
   /* ===== Responsive / mobile (screen only, never affects A4 print) ===== */
   @media screen and (max-width:760px){
-    html{-webkit-text-size-adjust:100%;}
+    /* mobile browsers reveal the root background when you pull past the top;
+       match the hero ink instead of leaving the default white strip */
+    html{-webkit-text-size-adjust:100%;background:var(--ink);overscroll-behavior-y:contain;}
     body{background:#fff;font-size:10.5pt;overflow-x:hidden;}
     .sheet{width:100%;min-height:0;margin:0;padding:14px 14px 30px;box-shadow:none;border-radius:0;}
     /* full-bleed hero: gives the right column room without moving the left half.
@@ -1333,7 +1340,15 @@
     .edu[data-school="sapporo"].is-open .school,
     .edu[data-school="sapporo"].is-open .degree,
     .edu[data-school="sapporo"].is-open .extra{transform:translateX(116px);}
-    .edu[data-school="sapporo"].is-open .degree-detail{opacity:0;}
+    /* the shifted lines must stay inside the card: otherwise mobile browsers
+       widen the layout viewport and the whole page visibly zooms out */
+    .edu[data-school="sapporo"].is-open .period,
+    .edu[data-school="sapporo"].is-open .school,
+    .edu[data-school="sapporo"].is-open .degree,
+    .edu[data-school="sapporo"].is-open .extra{
+      max-width:calc(100% - 116px);overflow-wrap:anywhere;
+    }
+    .edu[data-school="sapporo"].is-open .degree-detail{display:none;}
     html[lang="en"] .edu[data-school="sapporo"].is-open .school{letter-spacing:-.02em;}
     /* links keep their real click; a short press shows feedback only */
     .company-tag:active,.what .second .client:active,.stat:active,
@@ -1706,7 +1721,7 @@
         <div class="edu-body">
           <div class="period">2023 年 10 月 – 2027 年 6 月</div>
           <div class="school">上海交通大学<span style="color:var(--muted);font-weight:400;"> &middot; 中国</span></div>
-          <div class="degree">工学学士（计算机科学与技术）<span class="edu-info" tabindex="0" aria-label="高等教育自学考试（自考）">i<span class="edu-info-tip" aria-hidden="true">高等教育自学考试（自考）</span></span></div>
+          <div class="degree edu-degree-sjtu">工学学士（计算机科学与技术<span class="edu-print-only"> - 自考本科</span>）<span class="edu-info" tabindex="0" aria-label="高等教育自学考试（自考）">i<span class="edu-info-tip" aria-hidden="true">高等教育自学考试（自考）</span></span></div>
           <div class="extra">2026 年 12 月毕业 &middot; 学位预定授予 2027 年 6 月</div>
         </div>
       </div>
